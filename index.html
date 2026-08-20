@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pontos de Coleta - SOC RJ2</title>
+<style>
+  :root {
+    --primary: #EE4D2D;
+    --primary-dark: #D73211;
+    --bg: #f5f6fa;
+    --card-bg: #ffffff;
+    --text: #2d3436;
+    --text-light: #636e72;
+    --border: #dfe6e9;
+    --success: #00b894;
+    --warning: #fdcb6e;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    padding: 24px 20px 28px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(238,77,45,0.3);
+  }
+
+  .header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    letter-spacing: -0.3px;
+  }
+
+  .header p {
+    font-size: 13px;
+    opacity: 0.85;
+  }
+
+  .search-container {
+    padding: 20px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .search-box {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-top: -16px;
+    position: relative;
+    z-index: 50;
+  }
+
+  .search-box label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-light);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .input-group {
+    display: flex;
+    gap: 10px;
+  }
+
+  .input-group input {
+    flex: 1;
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-group input:focus {
+    border-color: var(--primary);
+  }
+
+  .input-group input::placeholder {
+    color: #b2bec3;
+  }
+
+  .btn-search {
+    padding: 14px 24px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-search:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(238,77,45,0.3);
+  }
+
+  .btn-search:active {
+    transform: translateY(0);
+  }
+
+  .results {
+    padding: 0 20px 100px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .driver-info {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .driver-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary) 0%, #ff7675 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .driver-details h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .driver-details .meta {
+    font-size: 13px;
+    color: var(--text-light);
+  }
+
+  .route-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 20px 0 12px;
+    padding-left: 4px;
+  }
+
+  .timeline {
+    position: relative;
+    padding-left: 28px;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 24px;
+    bottom: 24px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--primary), var(--success));
+    border-radius: 1px;
+  }
+
+  .stop-card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    position: relative;
+    transition: transform 0.15s;
+  }
+
+  .stop-card:active {
+    transform: scale(0.98);
+  }
+
+  .stop-dot {
+    position: absolute;
+    left: -23px;
+    top: 20px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: 3px solid white;
+    box-shadow: 0 0 0 2px var(--primary);
+    z-index: 2;
+  }
+
+  .stop-card:last-child .stop-dot {
+    background: var(--success);
+    box-shadow: 0 0 0 2px var(--success);
+  }
+
+  .stop-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .stop-name {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    flex: 1;
+    margin-right: 10px;
+  }
+
+  .stop-code {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--primary);
+    background: rgba(238,77,45,0.08);
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .stop-times {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .time-block {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg);
+    padding: 8px 12px;
+    border-radius: 10px;
+    flex: 1;
+  }
+
+  .time-icon {
+    font-size: 16px;
+  }
+
+  .time-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .time-label {
+    font-size: 10px;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    font-weight: 600;
+  }
+
+  .time-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .stop-address {
+    font-size: 12px;
+    color: var(--text-light);
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .stop-address .pin {
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .stop-closing {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #e17055;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-light);
+  }
+
+  .no-results .emoji {
+    font-size: 48px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .no-results h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .no-results p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .summary-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .summary-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card-bg);
+    padding: 10px 14px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .summary-chip .chip-icon { font-size: 16px; }
+  .summary-chip .chip-label { font-size: 11px; color: var(--text-light); }
+  .summary-chip .chip-value { font-size: 15px; font-weight: 700; }
+
+  .route-name-tag {
+    font-size: 11px;
+    color: var(--text-light);
+    background: var(--bg);
+    padding: 4px 8px;
+    border-radius: 6px;
+    margin-top: 6px;
+    display: inline-block;
+  }
+
+  .maps-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .maps-link:hover { text-decoration: underline; }
+
+  .welcome-screen {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-light);
+  }
+
+  .welcome-screen .emoji { font-size: 56px; display: block; margin-bottom: 16px; }
+  .welcome-screen h3 { font-size: 18px; color: var(--text); margin-bottom: 8px; }
+  .welcome-screen p { font-size: 14px; line-height: 1.6; }
+
+  @media (max-width: 400px) {
+    .input-group { flex-direction: column; }
+    .btn-search { width: 100%; }
+    .stop-times { flex-direction: column; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Pontos de Coleta</h1>
+  <p>SOC-RJ2 — Consulta de Rotas</p>
+</div>
+
+<div class="search-container">
+  <div class="search-box">
+    <label>Digite seu ID de Motorista</label>
+    <div class="input-group">
+      <input type="text" id="driverInput" placeholder="Seu ID pessoal" inputmode="numeric" autocomplete="off">
+      <button class="btn-search" onclick="searchDriver()">Buscar</button>
+    </div>
+  </div>
+</div>
+
+<div class="results" id="results">
+  <div class="welcome-screen">
+    <span class="emoji">🚛</span>
+    <h3>Bem-vindo!</h3>
+    <p>Insira seu ID de motorista acima<br>para visualizar suas agências e horários.</p>
+  </div>
+</div>
+
+<script>
+const DATA = [
+  {"inicio":"14:00","rota":"SOC-RJ2_2024_207264_0094(S)","codigo":"DOP6073","fechamento":"19:00","id":"3428669","motorista":"Victor Santos de Araújo Lima","chegada":"17:00","saida":"19:00","agencia":"57.973.676 Thamires Simone Portela Vieira","endereco":"Rua Itacibá, 561 - Vila Itamarati, Duque de Caxias - 25070-170"},
+  {"inicio":"11:00","rota":"SOC-RJ2_2024_207264_0121(S)","codigo":"DOP7500","fechamento":"17:30","id":"56981","motorista":"Fabricio Monteiro de Oliveira","chegada":"17:00","saida":"17:30","agencia":"GOLDEN MEGA HAIR COMERCIO DE CABELOS E COSMETICOS LTDA","endereco":"Rua da Matriz, 410 - Centro, São João de Meriti - 25520-640"},
+  {"inicio":"15:00","rota":"SOC-RJ2_2024_207264_0133(S)","codigo":"DOP3957_001","fechamento":"18:00","id":"392048","motorista":"GILSON MESQUITA DE CARVALHO","chegada":"17:00","saida":"18:00","agencia":"R.T. COMUNICAÇÃO VISUAL LTDA","endereco":"Avenida Chrisóstomo Pimentel de Oliveira, 1732 - Anchieta, Rio de Janeiro - 21655-615"},
+  {"inicio":"12:00","rota":"SOC-RJ2_2025_319994_0017(S)","codigo":"DOP7301_001","fechamento":"18:00","id":"568133","motorista":"EMERSON LIMA SOARES","chegada":"17:00","saida":"18:00","agencia":"55.384.328 MICHEL ELIAS SANTOS DE OLIVEIRA","endereco":"Rua Igarite, 102 - Anchieta, Rio de Janeiro - 21630-156"},
+  {"inicio":"16:00","rota":"SOC-RJ2_2025_487943_0021(S)","codigo":"DOP7190_001","fechamento":"19:00","id":"1362605","motorista":"JOYCE CRISTINA ALVES PEREIRA","chegada":"18:30","saida":"19:00","agencia":"KASA BEER LTDA","endereco":"Rua Deputado Sá Rego, 1055 - Vila São Luís, Duque de Caxias - 25065-030"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2025_319994_0098(S)","codigo":"DOP4909","fechamento":"19:00","id":"3666540","motorista":"RUBEM CORREA","chegada":"18:00","saida":"19:00","agencia":"CATUPA DISTRIBUIDORA LTDA","endereco":"Avenida Governador Leonel de Moura Brizola, 1131 - Centro, Duque de Caxias - 25010-007"},
+  {"inicio":"16:00","rota":"SOC-RJ2_2025_487943_0038(S)","codigo":"DOP8398","fechamento":"19:00","id":"2408751","motorista":"DOUGLAS MATTOS DOS SANTOS","chegada":"18:30","saida":"19:00","agencia":"RJ DROGARIAS","endereco":"ESTRADA BELFORD ROXO, 2032 - BOM PASTOR - BELFORD ROXO - 26110260"},
+  {"inicio":"16:00","rota":"SOC-RJ2_2025_487943_0038(S)","codigo":"DOP8394","fechamento":"20:00","id":"2408751","motorista":"DOUGLAS MATTOS DOS SANTOS","chegada":"19:30","saida":"20:00","agencia":"BRISA DO MAR SORVETERIA","endereco":"ESTRADA BELFORD ROXO, 03 - BOM PASTOR - BELFORD ROXO - 26110260"},
+  {"inicio":"16:00","rota":"SOC-RJ2_2025_487943_0038(S)","codigo":"DOP1799_001","fechamento":"22:00","id":"2408751","motorista":"DOUGLAS MATTOS DOS SANTOS","chegada":"21:00","saida":"22:00","agencia":"46.489.752 UCHOA SOARES GOMES","endereco":"Rua Otávio Mangabeira, 2029 - Jardim Meriti, São João de Meriti - 25555-120"},
+  {"inicio":"16:00","rota":"SOC-RJ2_2025_487943_0044(S)","codigo":"DOP1439_003","fechamento":"20:00","id":"3730107","motorista":"LUCAS ALBERTO DE FREITAS LOURENCO","chegada":"19:00","saida":"20:00","agencia":"De Paula Modas","endereco":"Avenida dos Coqueiros, 2 - Vila Santa Cruz, Duque de Caxias - 25260-105"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2025_487943_0061(S)","codigo":"DOP6752","fechamento":"20:00","id":"2624319","motorista":"PAULO GUILHERME GOMES DOS SANTOS","chegada":"19:30","saida":"20:00","agencia":"25.055.105 SIMONE ARAUJO DA SILVA","endereco":"Rua Covanca, 397 - Parque Lafaiete, Duque de Caxias - 25025-500"},
+  {"inicio":"17:00","rota":"SOC-RJ2_2025_487943_0235(S)","codigo":"DOP4769","fechamento":"20:00","id":"3975583","motorista":"LUCAS VIEIRA DOS PRAZERES","chegada":"17:00","saida":"20:00","agencia":"50.724.462 LUCAS TENORIO BARBOSA","endereco":"Avenida Engenheiro Benjamin Dumont, 211 - Xerém, Duque de Caxias - 25250-650"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2025_487943_0075(S)","codigo":"DOP8716_001","fechamento":"18:00","id":"3281740","motorista":"CAIO JOSE SOUZA PEREIRA","chegada":"17:30","saida":"18:00","agencia":"42.205.822 RAFAEL GONÇALVES","endereco":"RUA INVERNADA Nº 127 | CEP: 25251140 CHÁCARAS ARCAMPO"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2025_487943_0075(S)","codigo":"DOP6291_001","fechamento":"19:30","id":"3281740","motorista":"CAIO JOSE SOUZA PEREIRA","chegada":"19:00","saida":"19:30","agencia":"59.883.032 NATA OLIVEIRA DOS SANTOS","endereco":"Rua H, 741 - Nova Campinas, Duque de Caxias - 25268-140"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2025_487943_0126(S)","codigo":"DOP3658_001","fechamento":"20:30","id":"1621186","motorista":"EDSON DA SILVA","chegada":"19:30","saida":"20:30","agencia":"alex sousa neves","endereco":"Avenida Luís Alves de Lima, 2 - Taquara, Duque de Caxias - 25270-530"},
+  {"inicio":"19:00","rota":"SOC-RJ2_2025_487943_0141(S)","codigo":"DOP8679_001","fechamento":"18:00","id":"2106158","motorista":"CAUA SALGUEIRO SILVA","chegada":"17:30","saida":"18:00","agencia":"66.692.731 ALEX DE OLIVEIRA SORRENTINO","endereco":"TRAVESSA LUIZ SOBRAL Nº 92 | CEP: 25525522 TOMAZINHO"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2025_487943_0062(S)","codigo":"DOP7985","fechamento":"17:00","id":"2296451","motorista":"LEONARDO MOREIRA JOSE","chegada":"16:30","saida":"17:00","agencia":"Agência Cid Motivacional","endereco":"Rua Nossa Senhora da Penha, 0 - São João de Meriti"},
+  {"inicio":"19:00","rota":"SOC-RJ2_2025_487943_0141(S)","codigo":"DOP4634","fechamento":"22:00","id":"2106158","motorista":"CAUA SALGUEIRO SILVA","chegada":"21:00","saida":"22:00","agencia":"57.532.324 leticia ferreira alves","endereco":"Rua Cristalina, 0 - São João de Meriti"},
+  {"inicio":"12:00","rota":"SOC-RJ2_2025_319994_0017(S)","codigo":"DOP8268","fechamento":"19:00","id":"568133","motorista":"EMERSON LIMA SOARES","chegada":"18:30","saida":"19:00","agencia":"65.470.717 MYLLENA RODRIGUES MARQUES","endereco":"AV NAZARÉ Nº 2740 | CEP: 21645010 ANCHIETA"},
+  {"inicio":"16:00","rota":"SOC-RJ2_2025_487943_0021(S)","codigo":"DOP3220_001","fechamento":"20:00","id":"1362605","motorista":"JOYCE CRISTINA ALVES PEREIRA","chegada":"19:20","saida":"20:00","agencia":"41900158 LUCAS ADRIANO MACIEL BOENO","endereco":"Avenida Chopin, 16 - Jardim Gramacho, Duque de Caxias - 25050-580"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2025_319994_0040(S)","codigo":"DOP1993_001","fechamento":"19:30","id":"1153642","motorista":"LUIZ AUGUSTO CLEMENTINO DE FREITAS","chegada":"18:30","saida":"19:00","agencia":"Casa das Piscinas de Nilópolis LTDA","endereco":"Avenida Getúlio Vargas, 2155 - Centro, Nilópolis - 26525-011"},
+  {"inicio":"15:00","rota":"SOC-RJ2_2024_207264_0133(S)","codigo":"DOP7376_001","fechamento":"19:00","id":"392048","motorista":"GILSON MESQUITA DE CARVALHO","chegada":"18:00","saida":"19:00","agencia":"65107574 ISABEL CRISTINA BELTRÃO BRAGA DE MELLO","endereco":"Rua Marcos do Nascimento, 136 - Anchieta, Rio de Janeiro - 21645-390"},
+  {"inicio":"11:00","rota":"SOC-RJ2_2024_207264_0121(S)","codigo":"DOP7546","fechamento":"20:00","id":"56981","motorista":"Fabricio Monteiro de Oliveira","chegada":"19:00","saida":"20:00","agencia":"28042677 DANIELE DE SOUZA FERREIRA SANTANA","endereco":"Rua Wilson Lagos, 76 - São João de Meriti"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2024_207264_0235(S)","codigo":"DOP8738","fechamento":"19:00","id":"450747","motorista":"FERNANDO NATAN FERREIRA BOAVENTURA","chegada":"16:40","saida":"17:10","agencia":"PINTER - COLORINDO PAPÉIS","endereco":"TAPIRA Nº 5 | CEP: 25025370 OLAVO BILAC"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2024_207264_0235(S)","codigo":"DOP3623_002","fechamento":"18:00","id":"450747","motorista":"FERNANDO NATAN FERREIRA BOAVENTURA","chegada":"17:40","saida":"18:00","agencia":"55.023.010 GABRIEL ROCHA DE SOUZA","endereco":"Avenida Perimetral Brigadeiro Lima e Silva, 1523 - Jardim Vinte e Cinco de Agosto, Duque de Caxias - 25071-181"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2024_207264_0235(S)","codigo":"DOP2834","fechamento":"20:00","id":"450747","motorista":"FERNANDO NATAN FERREIRA BOAVENTURA","chegada":"19:00","saida":"20:00","agencia":"MZ VAILLANT COMÉRCIO DE SALGADOS LTDA","endereco":"Avenida Darcy Vargas, 715 - Gramacho, Duque de Caxias - 25035-250"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2024_207264_0235(S)","codigo":"DOP3218_001","fechamento":"21:00","id":"450747","motorista":"FERNANDO NATAN FERREIRA BOAVENTURA","chegada":"20:40","saida":"21:00","agencia":"PAPELARIA ELLYON CAXIENSE LTDA ME","endereco":"Rua Nunes Alves, 71 - Centro, Duque de Caxias - 25020-085"},
+  {"inicio":"16:00","rota":"SOC-RJ2_2025_487943_0021(S)","codigo":"Locker4576","fechamento":"21:00","id":"1362605","motorista":"JOYCE CRISTINA ALVES PEREIRA","chegada":"20:30","saida":"21:00","agencia":"Clique Retire Tecnologia e Logística S.A.","endereco":"Avenida Perimetral Doutor Manoel Reis, 175 - Vila Meriti, Duque de Caxias - 25025-010"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2025_319994_0040(S)","codigo":"DOP1798","fechamento":"20:30","id":"1153642","motorista":"LUIZ AUGUSTO CLEMENTINO DE FREITAS","chegada":"19:50","saida":"20:30","agencia":"MB BAZAR E PAPELARIA LTDA","endereco":"Rua Ex-Combatente, 2 - Coelho da Rocha, São João de Meriti - 25550-761"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2024_207264_0246(S)","codigo":"DOP8649_001","fechamento":"19:00","id":"3380225","motorista":"JULIO CEZAR SILVA REZENDE","chegada":"18:00","saida":"18:20","agencia":"57.310.577 WANDERSON DE OLIVEIRA ROMUALDO","endereco":"RUA DO ROSARIO Nº 480 | CEP: 25225633 CAMPOS ELÍSEOS"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2024_207264_0246(S)","codigo":"DOP6818_003","fechamento":"19:00","id":"3380225","motorista":"JULIO CEZAR SILVA REZENDE","chegada":"18:30","saida":"19:00","agencia":"Aline Chaves Chaves dos Santos de Lima","endereco":"Rua Marapanim, 18 - Parque Chuno, Duque de Caxias - 25223-230"},
+  {"inicio":"16:00","rota":"SOC-RJ2_2025_487943_0238(S)","codigo":"DOP5902_001","fechamento":"19:00","id":"4136990","motorista":"ESTEVAO OLIVEIRA ALVES SILVA","chegada":"18:00","saida":"19:00","agencia":"06.266.330 ALEXANDRE SILVA DE ALMEIDA","endereco":"Rua Jornalista Moacir Padilha, 1163 - Jardim Primavera, Duque de Caxias - 25215-250"},
+  {"inicio":"12:00","rota":"SOC-RJ2_2025_319994_0017(S)","codigo":"DOP7877","fechamento":"21:00","id":"568133","motorista":"EMERSON LIMA SOARES","chegada":"17:30","saida":"18:00","agencia":"Ponto De Coleta Dayana Santos","endereco":"Rua Joaquim Máximo Soares, 1200 - Nilópolis"},
+  {"inicio":"12:00","rota":"SOC-RJ2_2025_319994_0017(S)","codigo":"DOP7264","fechamento":"21:30","id":"568133","motorista":"EMERSON LIMA SOARES","chegada":"20:50","saida":"21:30","agencia":"53.486.336 JORGE WILLIAN SILVA","endereco":"Rua Juarana, 163 - Rio de Janeiro"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2025_487943_0062(S)","codigo":"DOP8528_001","fechamento":"18:30","id":"2296451","motorista":"LEONARDO MOREIRA JOSE","chegada":"17:30","saida":"18:30","agencia":"59.314.509 JHONATHAN BANDEIRA ALVES DA SILVA ANDRADE","endereco":"AVENIDA DOUTOR RÚBENS FARRULA Nº 434 | CEP: 25510152 VILA ROSALI"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2025_487943_0062(S)","codigo":"DOP1871","fechamento":"21:00","id":"2296451","motorista":"LEONARDO MOREIRA JOSE","chegada":"20:00","saida":"20:30","agencia":"L R MOURA COSTA","endereco":"Avenida Automóvel Clube, 2108 - Jardim José Bonifácio, São João de Meriti - 25565-172"},
+  {"inicio":"16:00","rota":"SOC-RJ2_2025_487943_0238(S)","codigo":"DOP8645_001","fechamento":"18:00","id":"4136990","motorista":"ESTEVAO OLIVEIRA ALVES SILVA","chegada":"17:30","saida":"18:00","agencia":"FORSEGUR SEGURANCA ELETRONICA LTDA","endereco":"RUA TEIXEIRA ALVES Nº 13 | CEP: 25233480 PILAR"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2024_207264_0106(S)","codigo":"DOP8631_001","fechamento":"22:00","id":"177962","motorista":"Vitor Gabriel de Oliveira Marques","chegada":"21:30","saida":"22:00","agencia":"BRAVO CONFECCOES EM GERAL","endereco":"RUA ERNANI PINHEIRO Nº 5 | CEP: 25245570 PARQUE XERÉM"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2025_487943_0223(S)","codigo":"DOP8643_001","fechamento":"18:00","id":"681140","motorista":"JONATHAN LIMA RODRIGUES","chegada":"17:00","saida":"17:30","agencia":"RUBENS JUNIOR VIANA PACHECO","endereco":"AV CERRO CORÁ Nº 32 | CEP: 25270510 TAQUARA"},
+  {"inicio":"15:00","rota":"SOC-RJ2_2024_207264_0133(S)","codigo":"Locker5362","fechamento":"21:00","id":"392048","motorista":"GILSON MESQUITA DE CARVALHO","chegada":"20:30","saida":"21:00","agencia":"CLIQUE RETIRE TECNOLOGIA E LOGÍSTICA SA","endereco":"AVENIDA BRASIL Nº 22950 | CEP: 21660000 GUADALUPE"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2024_207264_0106(S)","codigo":"DOP8773","fechamento":"18:00","id":"177962","motorista":"Vitor Gabriel de Oliveira Marques","chegada":"17:30","saida":"18:00","agencia":"Miloart Produções","endereco":"RUA SÃO JOSÉ, 11 - MANTIQUIRA - DUQUE DE CAXIAS/RIO DE JANEIRO - CEP:25250496"},
+  {"inicio":"11:30","rota":"SOC-RJ2_2024_207264_0101(S)","codigo":"DOP8862","fechamento":"17:00","id":"34017","motorista":"Raphael mota Carvalho","chegada":"16:00","saida":"16:10","agencia":"Anselbinii","endereco":"RUA ROQUETE PINTO, 13 - PARADA MORABI - DUQUE DE CAXIAS/RIO DE JANEIRO - CEP:25265200"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2025_487943_0223(S)","codigo":"DOP8957","fechamento":"18:00","id":"681140","motorista":"JONATHAN LIMA RODRIGUES","chegada":"17:40","saida":"18:00","agencia":"Çura De Doçura","endereco":"RUA UBATÃ, 0 - JARDIM ANHANGÁ - DUQUE DE CAXIAS/RIO DE JANEIRO - CEP:25264410"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2025_487943_0223(S)","codigo":"DOP3422_001","fechamento":"19:00","id":"681140","motorista":"JONATHAN LIMA RODRIGUES","chegada":"18:40","saida":"18:40","agencia":"Gisele Magalhães Soares Tavares","endereco":"ESTRADA VELHA DO PILAR Nº 22 | CEP: 25230610 CHACARAS RIO-PETROPOLIS"},
+  {"inicio":"14:00","rota":"SOC-RJ2_2025_487943_0223(S)","codigo":"DOP8890","fechamento":"19:00","id":"681140","motorista":"JONATHAN LIMA RODRIGUES","chegada":"18:50","saida":"19:00","agencia":"Cantinho Da Família","endereco":"RUA NOSSA SENHORA DA APARECIDA, 2 - PILAR - DUQUE DE CAXIAS/RIO DE JANEIRO - CEP:25233240"}
+];
+
+function getInitials(name) {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0][0].toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function timeToMin(t) {
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function capitalizeWords(str) {
+  return str.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function searchDriver() {
+  const input = document.getElementById('driverInput');
+  const id = input.value.trim();
+  if (!id) return;
+
+  const stops = DATA.filter(d => d.id === id);
+  const container = document.getElementById('results');
+
+  if (stops.length === 0) {
+    container.innerHTML = `
+      <div class="no-results">
+        <span class="emoji">🔍</span>
+        <h3>ID não encontrado</h3>
+        <p>Verifique seu ID de motorista e tente novamente.</p>
+      </div>`;
+    return;
+  }
+
+  stops.sort((a, b) => timeToMin(a.chegada) - timeToMin(b.chegada));
+
+  const driver = stops[0];
+  const initials = getInitials(driver.motorista);
+  const totalStops = stops.length;
+  const firstArrival = stops[0].chegada;
+  const lastDeparture = stops[stops.length - 1].saida;
+
+  let html = `
+    <div class="driver-info">
+      <div class="driver-avatar">${initials}</div>
+      <div class="driver-details">
+        <h2>${capitalizeWords(driver.motorista)}</h2>
+        <div class="meta">
+          <span>ID: ${driver.id}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-bar">
+      <div class="summary-chip">
+        <span class="chip-icon">📍</span>
+        <div>
+          <div class="chip-label">Paradas</div>
+          <div class="chip-value">${totalStops}</div>
+        </div>
+      </div>
+      <div class="summary-chip">
+        <span class="chip-icon">🟢</span>
+        <div>
+          <div class="chip-label">Primeira</div>
+          <div class="chip-value">${firstArrival}</div>
+        </div>
+      </div>
+      <div class="summary-chip">
+        <span class="chip-icon">🔴</span>
+        <div>
+          <div class="chip-label">Última</div>
+          <div class="chip-value">${lastDeparture}</div>
+        </div>
+      </div>
+      <div class="summary-chip">
+        <span class="chip-icon">🕐</span>
+        <div>
+          <div class="chip-label">Início Rota</div>
+          <div class="chip-value">${driver.inicio}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="route-label">Roteiro de Coletas</div>
+    <div class="timeline">`;
+
+  stops.forEach((stop, i) => {
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.endereco)}`;
+    html += `
+      <div class="stop-card">
+        <div class="stop-dot"></div>
+        <div class="stop-header">
+          <div class="stop-name">${capitalizeWords(stop.agencia)}</div>
+          <div class="stop-code">${stop.codigo}</div>
+        </div>
+        <div class="stop-times">
+          <div class="time-block">
+            <span class="time-icon">📥</span>
+            <div class="time-info">
+              <span class="time-label">Chegada</span>
+              <span class="time-value">${stop.chegada}</span>
+            </div>
+          </div>
+          <div class="time-block">
+            <span class="time-icon">📤</span>
+            <div class="time-info">
+              <span class="time-label">Saída</span>
+              <span class="time-value">${stop.saida}</span>
+            </div>
+          </div>
+        </div>
+        <div class="stop-closing">⏰ Agência fecha às ${stop.fechamento}</div>
+        <div class="stop-address">
+          <span class="pin">📍</span>
+          <span>${stop.endereco}</span>
+        </div>
+        <a href="${mapsUrl}" target="_blank" class="maps-link">Abrir no Maps →</a>
+        <div class="route-name-tag">${stop.rota}</div>
+      </div>`;
+  });
+
+  html += '</div>';
+  container.innerHTML = html;
+  container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+document.getElementById('driverInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') searchDriver();
+});
+</script>
+</body>
+</html>
